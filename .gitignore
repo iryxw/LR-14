@@ -9,7 +9,11 @@ __pycache__/
 *.out
 coverage*
 data/
-reports/
+reports/*
+!reports/rates_2025.png
+!reports/relative_change_2025.png
+!reports/usd_histogram_2025.png
+.matplotlib/
 logs/
 *.log
 .idea/
