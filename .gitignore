@@ -1,0 +1,16 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+*.exe
+*.test
+*.out
+coverage*
+data/
+reports/
+logs/
+*.log
+.idea/
+.vscode/
+.DS_Store
