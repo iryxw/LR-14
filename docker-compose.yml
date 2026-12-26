@@ -1,0 +1,37 @@
+services:
+  collector:
+    build:
+      context: .
+      dockerfile: go/collector/Dockerfile
+    environment:
+      CBR_BASE_URL: ${CBR_BASE_URL:-https://www.cbr.ru/scripts/XML_dynamic.asp}
+      CURRENCIES: ${CURRENCIES:-USD,EUR,CNY,GBP,JPY,AMD}
+      DATE_FROM: ${DATE_FROM:-2025-01-01}
+      DATE_TO: ${DATE_TO:-2025-12-31}
+      CONCURRENCY: ${CONCURRENCY:-3}
+      CHANNEL_CAPACITY: ${CHANNEL_CAPACITY:-100}
+      BATCH_SIZE: ${BATCH_SIZE:-100}
+      FLUSH_INTERVAL: ${FLUSH_INTERVAL:-2s}
+      HTTP_TIMEOUT: ${HTTP_TIMEOUT:-30s}
+      OUTPUT_FILE: /app/data/raw/rates.jsonl
+    volumes:
+      - ./data:/app/data
+    stop_grace_period: 30s
+    restart: "no"
+
+  analyzer:
+    build:
+      context: .
+      dockerfile: python/Dockerfile
+    depends_on:
+      collector:
+        condition: service_completed_successfully
+    environment:
+      INPUT_FILE: /app/data/raw/rates.jsonl
+      PARQUET_FILE: /app/data/processed/rates.parquet
+      REPORTS_DIR: /app/reports
+      POLARS_MAX_THREADS: "1"
+    volumes:
+      - ./data:/app/data
+      - ./reports:/app/reports
+    restart: "no"
